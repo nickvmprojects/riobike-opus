@@ -1,4 +1,4 @@
-# Motoputo handoff: v0.1 (Stage 1, the ride)
+# Motoputo handoff: v0.1.1 (Stage 1, the ride)
 
 ## State
 One bike on the real Copacabana avenue, rideable both ways, with parked vehicles, ramps, crashes, ragdoll, respawn, basic sound, settings and a tuning panel. No traffic, rivals, Hit button, race or finish yet. Waiting for feedback before Stage 2.
@@ -10,7 +10,7 @@ One bike on the real Copacabana avenue, rideable both ways, with parked vehicles
 
 ## Run and test
 - Static files, no build step. ES modules need a web server (not file://).
-- `npm test` runs 14 checks without graphics (Node 22, nothing to install).
+- `npm test` runs 15 checks without graphics (Node 22, nothing to install).
 - `node tools/build_route.mjs` rebuilds `data/copacabana.json` from `map/`. `map/` is never written.
 
 ## Code
@@ -36,6 +36,13 @@ Sliders for PIT, hits, traffic, aggression and catch-up arrive with those featur
 ## Failed or corrected
 - Kerbs launched the bike until jump strength was limited by the height climbed.
 - `elevation.bin` marks part of the bay as land. The coastline now decides what is sea.
+
+## v0.1.1 fixes
+- Reported on the phone: the 3D picture turned solid blue after starting a ride while the game kept running. That matches a lost WebGL context, reproduced by forcing one. The trigger on that phone is still unknown.
+- Now: auto graphics start without antialiasing at up to 1.5x, a lost context switches to safe mode (1x, no shadows), pauses and restores, or offers Reload. After two losses fullscreen is no longer requested. Changing Graphics in Settings clears all of this.
+- Resizing the canvas happens only right before drawing (it used to wipe finished frames, seen as flicker).
+- Overlapping building boxes are trimmed in the data tool. The near plane is 0.4 m.
+- Errors show an on-screen box with version, graphics chip and sizes.
 
 ## Known limits
 - Not run on a real phone: feel, touch comfort, sound and frame rate are unjudged.

@@ -44,7 +44,7 @@ export function buildScene(world) {
   for (const w of world.wet) { const p = R.pos(w.s, w.d), m = new THREE.Mesh(new THREE.CircleGeometry(1, 12), WET); m.rotation.set(-Math.PI / 2, 0, p.yaw); m.scale.set(w.w, w.r, 1); m.position.set(p.x, p.y + .025, p.z); scene.add(m); }
   // zebra crossings at the real side streets
   { const P = [], I = []; for (const [s] of D.streets) for (const side of [1, -1]) for (let d = 5.7; d < 16.6; d += 1.2) { const c = [[s - 1.6, d], [s - 1.6, d + .6], [s + 1.6, d], [s + 1.6, d + .6]], b = P.length / 3; for (const [a, e] of c) { const p = R.pos(a, e * side); P.push(p.x, p.y + .02, p.z); } I.push(...(side > 0 ? [b, b + 1, b + 2, b + 1, b + 3, b + 2] : [b, b + 2, b + 1, b + 1, b + 2, b + 3])); }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals(); const m = new THREE.Mesh(g, lam({ color: '#f3f1e6' })); m.receiveShadow = true; scene.add(m); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals(); const m = new THREE.Mesh(g, lam({ color: '#f3f1e6', polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); m.receiveShadow = true; scene.add(m); }
   // --- sea
   T.sea.repeat.set(1400, 1400); const sea = new THREE.Mesh(new THREE.PlaneGeometry(20000, 20000), lam({ map: T.sea })); sea.rotation.x = -Math.PI / 2; sea.position.y = 0; scene.add(sea);
   // --- buildings, one merged mesh per wall style
@@ -80,7 +80,7 @@ export function buildScene(world) {
   for (const [k, list] of groups) { const type = k.split(':')[0], g = geos[type] ??= MODELS[type](), m = new THREE.InstancedMesh(g, paint, list.length);
     list.forEach((o, i) => { m.setMatrixAt(i, M4.compose(POS.set(o.x, o.y, o.z), Q.setFromAxisAngle(UP, o.yaw), ONE)); const c = o.c ?? 0, pick = a => a[Math.floor(c * a.length) % a.length]; m.setColorAt(i, COL.set(type === 'taxi' ? '#ffd428' : type === 'car' || type === 'van' ? pick(PAINT) : type === 'bus' ? pick(BUSES) : type === 'umbrella' || type === 'kiosk' ? pick(SHADE) : '#ffffff')); if (/car|taxi|van|truck|bus/.test(type)) blob.push(o); });
     m.castShadow = type !== 'kiosk'; m.receiveShadow = false; m.computeBoundingSphere(); m.userData.far = { umbrella: 700, kiosk: 1300, palm: 1500, lamp: 1000 }[type] ?? 1000; m.userData.s = (+k.split(':')[1] + .5) * 400; props.push(m); scene.add(m); }
-  { const g = new Geo(); for (const o of blob) g.add(new THREE.PlaneGeometry(o.hw * 2 + .5, o.hl * 2 + .4), '#000000', new THREE.Matrix4().makeRotationY(o.yaw).multiply(new THREE.Matrix4().makeRotationX(-Math.PI / 2)).setPosition(o.x, o.y + .03, o.z)); if (blob.length) scene.add(new THREE.Mesh(g.build(), new THREE.MeshBasicMaterial({ transparent: true, opacity: .38, color: 0, depthWrite: false }))); }
+  { const g = new Geo(); for (const o of blob) g.add(new THREE.PlaneGeometry(o.hw * 2 + .5, o.hl * 2 + .4), '#000000', new THREE.Matrix4().makeRotationY(o.yaw).multiply(new THREE.Matrix4().makeRotationX(-Math.PI / 2)).setPosition(o.x, o.y + .03, o.z)); if (blob.length) scene.add(new THREE.Mesh(g.build(), new THREE.MeshBasicMaterial({ transparent: true, opacity: .38, color: 0, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1, depthWrite: false }))); }
   // --- hills from the elevation data, plus hand-built landmarks
   { const H = D.hills, P = [], C = [], I = [], c = new THREE.Color(); for (let j = 0; j < H.nz; j++) for (let i = 0; i < H.nx; i++) { const h = H.h[j * H.nx + i], jx = (rnd(i * 7 + j * 131) - .5) * 40; P.push(H.x0 + i * H.cell + jx, h, H.z0 - j * H.cell + jx); c.set(h < 4 ? '#c9c4b2' : h < 35 ? '#a9b38c' : h > 330 ? '#5d7f5a' : '#4f9150').offsetHSL(0, 0, (rnd(i + j * 57) - .5) * .06); C.push(c.r, c.g, c.b); }
     for (let j = 0; j < H.nz - 1; j++) for (let i = 0; i < H.nx - 1; i++) { const a = j * H.nx + i, q = [a, a + 1, a + H.nx, a + H.nx + 1]; if (q.every(k => H.h[k] < 0)) continue; I.push(q[0], q[1], q[2], q[1], q[3], q[2]); }
@@ -91,4 +91,4 @@ export function buildScene(world) {
     scene.add(new THREE.Mesh(lm.build(), paint)); }
   return { scene, sun, sky, tick(t, focus, s) { for (const m of props) m.visible = Math.abs(m.userData.s - s) < m.userData.far + 200; T.sea.offset.set(t * .015, t * .01); foam.opacity = .6 + .25 * Math.sin(t * .9); sky.position.copy(focus); } };
 }
-const WET = new THREE.MeshLambertMaterial({ color: '#3b4a57', transparent: true, opacity: .62 });
+const WET = new THREE.MeshLambertMaterial({ color: '#3b4a57', transparent: true, opacity: .62, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });

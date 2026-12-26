@@ -62,6 +62,18 @@ for (const b of blds) {
   if (/copacabana palace/i.test(b.name || '')) { palace = r1((s0 + s1) / 2); h = 26; }
   buildings.push([r1(s0), r1(s1), r1(d0), r1(Math.min(d1, d0 + 45)), r1(h), tagged]);
 }
+// Real footprints become boxes, which can overlap. Trim the ones behind so no two walls share a space.
+buildings.sort((a, b) => a[2] - b[2] || (b[1] - b[0]) - (a[1] - a[0])); const kept = [];
+for (const b of buildings) {
+  let ok = true;
+  for (let pass = 0; pass < 4 && ok; pass++) for (const k of kept) {
+    const s = Math.min(b[1], k[1]) - Math.max(b[0], k[0]), d = Math.min(b[3], k[3]) - Math.max(b[2], k[2]); if (s <= 0.05 || d <= 0.05) continue;
+    const cuts = [[k[0] - b[0], 1, k[0]], [b[1] - k[1], 0, k[1]], [b[3] - k[3], 2, k[3]]].sort((x, y) => y[0] - x[0])[0];
+    if (cuts[0] < 5) { ok = false; break; } b[cuts[1]] = cuts[2];
+  }
+  if (ok && b[1] - b[0] >= 5 && b[3] - b[2] >= 5) kept.push(b);
+}
+const dropped = buildings.length - kept.length; buildings.length = 0; buildings.push(...kept);
 // 4. Coastline distance for every sample
 const coast = []; for (const l of nat.lines) if (/coastline/.test(l.kind)) for (let i = 1; i < l.pts.length; i++) {
   const a = W(...l.pts[i - 1]), b = W(...l.pts[i]); if (near(a[0], a[1], 700)) coast.push([a, b]); }
@@ -110,6 +122,6 @@ const out = { id: '1_copacabana', title: 'Copacabana', length: L, step: STEP, so
   hills: { nx, nz, x0: Math.round(hx), z0: Math.round(hz), cell, h: H }, peaks };
 fs.writeFileSync(new URL('copacabana.json', OUT), JSON.stringify(out));
 let minR = 1e9, at = 0; for (let i = 2; i < ax.length - 2; i++) { const h = (a, b) => Math.atan2(b[1] - a[1], b[0] - a[0]); let t = h(ax[i], ax[i + 2]) - h(ax[i - 2], ax[i]); t = Math.abs(Math.atan2(Math.sin(t), Math.cos(t))); if (10 / t < minR) { minR = 10 / t; at = i * 5; } }
-console.log({ L, minR: Math.round(minR), at, buildings: buildings.length, tagged: buildings.filter(b => b[5]).length, kiosks: kiosks.length, palace, seaRaw, hillCells: H.filter(h => h > 3).length });
+console.log({ L, minR: Math.round(minR), at, buildings: buildings.length, dropped, tagged: buildings.filter(b => b[5]).length, kiosks: kiosks.length, palace, seaRaw, hillCells: H.filter(h => h > 3).length });
 console.log(streets.map(s => s.join(' ')).join(' | ')); console.log(peaks.filter(p => /A..car|Corcovado|Irm|Leme|Urca|Cantagalo/.test(p[0])));
 console.log('front', buildings.filter(b => b[2] < 60).length, 'd0', buildings.map(b => b[2]).filter(d => d < 60).sort((a, b) => a - b).filter((_, i) => i % 15 === 0).join(' '), 'max frontage', Math.max(...buildings.map(b => b[1] - b[0])));
