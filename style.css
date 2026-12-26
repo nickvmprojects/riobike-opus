@@ -35,3 +35,4 @@ label{display:grid;grid-template-columns:180px 1fr;align-items:center;gap:12px}i
 #rotate{position:fixed;inset:0;background:var(--sea);display:none;place-items:center;text-align:center;font-size:22px;z-index:9}#rotate svg{width:96px;fill:none;stroke:var(--sun);stroke-width:3;transform:rotate(90deg)}
 @media (orientation:portrait){#rotate{display:grid}}
 #trouble{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:8;width:min(620px,86vw);background:#0b2330f2;border:2px solid var(--sun);border-radius:12px;padding:12px;display:grid;gap:8px}#trouble small{font-weight:500;font-size:12px;overflow-wrap:anywhere;white-space:pre-wrap}#trouble button{background:var(--red);border-radius:8px;padding:10px;min-height:44px}
+#tuning .try{padding:0 8px 8px;gap:6px}#tuning .try button{padding:6px 10px;min-height:42px;font-size:14px}

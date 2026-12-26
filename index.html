@@ -11,13 +11,13 @@
   <button class="ctl" id="brake" aria-label="Brake"><svg viewBox="0 0 48 48"><path d="M16 8h16l8 8v16l-8 8H16l-8-8V16z"/></svg><em>BRAKE</em></button>
 </div>
 <div id="fade"></div>
-<section id="title" class="screen"><div class="card"><h1>MOTO<span>PUTO</span></h1><p class="sub">Copacabana</p><button class="big" id="ride" disabled>Loading</button><div class="row"><button id="toSettings">Settings</button><button id="toCredits">Credits</button></div></div><button id="version"></button></section>
+<section id="title" class="screen"><div class="card"><h1>MOTO<span>PUTO</span></h1><p class="sub">Leme to Leblon</p><button class="big" id="ride" disabled>Loading</button><div class="row"><button id="toSettings">Settings</button><button id="toCredits">Credits</button></div></div><button id="version"></button></section>
 <section id="paused" class="screen" hidden><div class="card"><h2>Paused</h2><button class="big" id="resume">Resume</button><div class="row"><button id="turn">Restart</button><button id="pTuning">Tuning</button><button id="quit">Title</button></div></div></section>
 <section id="settings" class="screen" hidden><div class="card"><h2>Settings</h2>
   <label>Steering sensitivity<input type="range" id="sens" min=".5" max="1.8" step=".05"></label><label>Sound<input type="range" id="vol" min="0" max="1" step=".05"></label>
   <label>Graphics<select id="gfx"><option value="auto">Automatic</option><option value="low">Faster</option><option value="high">Sharper</option></select></label><div class="row"><button class="back">Back</button></div></div></section>
 <section id="credits" class="screen" hidden><div class="card"><h2>Credits</h2><p>Map: © OpenStreetMap contributors (ODbL)</p><p>Elevation: Terrain Tiles from AWS Open Data. SRTM data courtesy of the U.S. Geological Survey.</p><p>3D drawing: Three.js (MIT licence)</p><div class="row"><button class="back">Back</button></div></div></section>
-<section id="tuning" hidden><header><b>Tuning</b><span id="fps"></span><button id="tCopy">Copy settings</button><button id="tReset">Reset</button><button id="tClose">Close</button></header><div id="sliders"></div></section>
+<section id="tuning" hidden><header><b>Tuning</b><span id="fps"></span><button id="tCopy">Copy settings</button><button id="tReset">Reset</button><button id="tClose">Close</button></header><div class="row try"><button id="tHit">Take a punch</button><button id="tKO">Knock me out</button><button id="tFlip">Flip me</button></div><div id="sliders"></div></section>
 <div id="trouble" hidden><p></p><small></small><button id="reload">Reload</button></div>
 <div id="rotate"><div><svg viewBox="0 0 48 48"><rect x="15" y="6" width="18" height="36" rx="3"/></svg><p>Rotate your phone</p></div></div>
 <script type="module" src="src/main.js"></script></body></html>
