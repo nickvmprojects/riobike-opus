@@ -4,6 +4,9 @@ import { bikeGeo, forkGeo, wheelGeo } from './models.js';
 import { J, RIDER_POSE } from '../sim/verlet.js';
 import { WB } from '../sim/rider.js';
 const A = new THREE.Vector3(), B = new THREE.Vector3(), X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3(), M = new THREE.Matrix4();
+// Arm or leg thrown out to one side (+1 is left)
+const SWINGS = { punch: [[5, [.56, 1.28, .08]], [7, [.98, 1.34, .02]]], kick: [[9, [.5, .8, 0]], [11, [1.02, .74, -.05]]] };
+const swung = w => { const P = RIDER_POSE.slice(), k = Math.sin(Math.PI * Math.min(1, w.t / .42)) ** .6; for (const [j, to] of SWINGS[w.kind]) { const i = w.side > 0 ? j : j + 1, a = RIDER_POSE[i]; P[i] = [a[0] + (to[0] * w.side - a[0]) * k, a[1] + (to[1] - a[1]) * k, a[2] + (to[2] - a[2]) * k]; } return P; };
 // Draws one rider and bike. The body is always drawn from the 13 joints, riding or falling.
 export class RiderView {
   constructor(scene, look = { suit: '#1f6fd0', trim: '#ffd21f', skin: '#a9673f', helmet: '#f5f5f0', paint: '#e3271f' }) {
@@ -16,6 +19,7 @@ export class RiderView {
     this.parts = [mk(torso.build(), scene), mk(head.build(), scene)]; this.limbs = [[J.SL, J.EL, .13, look.suit], [J.SR, J.ER, .13, look.suit], [J.EL, J.WL, .11, look.skin, .3, '#222'], [J.ER, J.WR, .11, look.skin, .3, '#222'], [J.HL, J.KL, .17, jeans], [J.HR, J.KR, .17, jeans], [J.KL, J.FL, .13, jeans, .3, '#e9e9e4'], [J.KR, J.FR, .13, jeans, .3, '#e9e9e4']].map(([a, b, w, c, e, ec]) => ({ a, b, m: mk(limb(w, c, e, ec), scene) }));
     for (const m of [...this.parts, ...this.limbs.map(l => l.m)]) { m.matrixAutoUpdate = false; m.frustumCulled = false; }
   }
+  show(on, shadow = true) { if (this.on === on && this.sh === shadow) return; this.on = on; this.sh = shadow; this.bike.visible = on; this.bike.traverse(m => { if (m.isMesh) m.castShadow = shadow; }); for (const m of [...this.parts, ...this.limbs.map(l => l.m)]) { m.visible = on; m.castShadow = shadow; } }
   v(i, o) { return o.set(this.joints[i * 3], this.joints[i * 3 + 1], this.joints[i * 3 + 2]); }
   update(p, q, t, speed, dt) { // p previous pose, q current pose, t blend
     const same = p.state === q.state, mix = (a, b) => same ? a + (b - a) * t : b, K = this.joints;
@@ -27,7 +31,7 @@ export class RiderView {
       if (q.tum) { const u = p.tum || q.tum, m = q.tum, cy = u.y + (m.y - u.y) * t; b.rotation.set(-(u.pitch + (m.pitch - u.pitch) * t), yaw, u.roll + (m.roll - u.roll) * t, 'YXZ'); b.position.set(x, cy, z).sub(A.set(0, .7, WB / 2).applyEuler(b.rotation)); }
       b.updateMatrixWorld();
       this.focus = { x, y: (ry + fy) / 2 + 1.15, z, yaw };
-      const hang = lean * .32; RIDER_POSE.forEach((o, i) => { const up = Math.max(0, o[1] - .6), k = i > 8 ? 0 : 1; A.set(o[0] - hang * up * k * .7, o[1] - Math.abs(hang) * up * .15 * k, o[2] + WB / 2 + (i < 3 && !q.tum ? pitch * .22 : 0)).applyMatrix4(b.matrixWorld); K[i * 3] = A.x; K[i * 3 + 1] = A.y; K[i * 3 + 2] = A.z; });
+      const hang = lean * .32; (q.swing ? swung(q.swing) : RIDER_POSE).forEach((o, i) => { const up = Math.max(0, o[1] - .6), k = i > 8 ? 0 : 1; A.set(o[0] - hang * up * k * .7, o[1] - Math.abs(hang) * up * .15 * k, o[2] + WB / 2 + (i < 3 && !q.tum ? pitch * .22 : 0)).applyMatrix4(b.matrixWorld); K[i * 3] = A.x; K[i * 3 + 1] = A.y; K[i * 3 + 2] = A.z; });
     } else {
       for (let i = 0; i < 39; i++) K[i] = p.pts && same ? p.pts[i] + (q.pts[i] - p.pts[i]) * t : q.pts[i];
       const k = this.bk ??= new Float64Array(18); for (let i = 0; i < 18; i++) k[i] = p.bike && same ? p.bike[i] + (q.bike[i] - p.bike[i]) * t : q.bike[i];

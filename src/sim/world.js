@@ -7,6 +7,7 @@ export class World {
     this.route = new Route(data); this.data = data; this.length = data.length; this.objects = []; this.grid = new Map(); this.wet = []; this.dyn = new Map(); this.cars = []; this.onRoad = [];
     this.sMin = 14; this.sMax = data.length - 14; this.startS = 60;
     this.addWalls(); if (objects) this.populate(rng(seed));
+    this.finishS = this.length - 190; if (objects) for (const s of [this.startS + 24, this.finishS]) for (const u of [0, 17.6]) this.addU('gantry', s, u, 0, { hw: .15, hl: .15, prof: [[-.15, 6], [.15, 6]] });
   }
   add(type, s, d, turn = 0, extra) {
     const p = this.route.pos(s, d), h = extra?.y ?? profileHeight(d, p.y, 240, this.route.at(s).b);
@@ -73,6 +74,11 @@ export class World {
     for (let k = 0; k < 26; k++) this.wet.push({ s: 200 + rand() * (L - 400), d: (rand() < .5 ? 1 : -1) * (4 + rand() * 7), r: 4 + rand() * 5, w: 1.5 + rand() * 1.5 });
   }
   // Is a lane position free of anything solid from `back` behind to `ahead` in front?
+  // Still things on or beside the driving lanes between two distances, for rivals to steer around.
+  roadside(a, b) {
+    if (!this.strips) { this.strips = []; for (const o of this.objects) if (!/building|hoarding|rock|umbrella/.test(o.type) && Math.abs(o.d) < 14.6 && (o.u > 0 || o.type === 'palm')) (this.strips[Math.floor(o.s / 25)] ??= []).push(o); }
+    const out = []; for (let i = Math.max(0, Math.floor(a / 25)); i <= Math.floor(b / 25); i++) if (this.strips[i]) for (const o of this.strips[i]) if (o.s > a && o.s < b) out.push(o); return out;
+  }
   clear(s, d, dir, back = 6, ahead = 32, half = 1.7) {
     for (const o of this.cars) { const a = (o.s - s) * dir, on = o.dir !== dir; if (a > -25 && a < (on ? 130 : 45) && Math.abs(o.d - d) < 2.6) return false; }
     if (s < 25 || s > this.length - 25) return false;

@@ -1,7 +1,8 @@
 import { makeObject } from './objects.js';
 import { LANES, toGround, profileHeight } from './route.js';
 import { clamp } from './util.js';
-const MAX = 14, KINDS = ['car', 'car', 'car', 'car', 'taxi', 'taxi', 'van', 'van', 'bus', 'truck'];
+export const MAX = 28;
+const KINDS = ['car', 'car', 'car', 'car', 'taxi', 'taxi', 'van', 'van', 'bus', 'truck'];
 // Vehicles appear far ahead of the first rider and are forgotten once well behind. They keep to the
 // right, slow for bends, change lane for things in the way and brake for riders on the ground.
 export class Traffic {
@@ -17,13 +18,14 @@ export class Traffic {
   free(o, u, ahead) { for (const q of this.cars) if (q !== o && Math.abs(q.u - u) < 2.4) { const g = (q.s - o.s) * o.dir; if (g > -14 && g < ahead) return false; } for (const q of this.sim.world.onRoad) if (Math.abs(q.u - u) < 2.6) { const g = (q.s - o.s) * o.dir; if (g > -8 && g < ahead) return false; } return true; }
   step(dt) {
     const sim = this.sim, W = sim.world, T = sim.t, r = sim.riders[0]; if (!r) return; const dir = r.travel, rs = r.loc.s ?? 0;
-    this.wait -= dt * clamp(r.speed / 38, .2, 1.15);
+    this.wait -= dt * clamp((r.state === 'ride' ? r.speed : 45) / 38, .2, 1.15);
     if (this.wait <= 0) {
       this.wait = T.trafficEvery * (.5 + sim.rand()); const n = sim.rand() < .22 ? 2 : 1, on = sim.rand() < T.oncoming;
       for (let k = 0; k < n && this.cars.length < MAX; k++) {
         const d = on ? -dir : dir, s = rs + dir * (430 + k * 22 + sim.rand() * 60); if (s < 30 || s > W.length - 30) break;
         // Copacabana really runs a reversed lane at rush hour: some oncoming traffic uses your inner lane.
-        const wrong = on && sim.rand() < .3, u = (wrong ? -d : d) * (wrong ? LANES[0] : LANES[sim.rand() * 3 | 0]), o = { s, dir: d }; if (this.free(o, u, 30)) this.spawn(r, s, d, u);
+        const wrong = on && sim.rand() < .3, u = (wrong ? -d : d) * (wrong ? LANES[0] : LANES[sim.rand() * 3 | 0]), o = { s, dir: d }; // Always leave at least one lane open.
+        const near = new Set(this.cars.filter(q => Math.abs(q.s - s) < 34 && q.lane * u > 0).map(q => q.lane)); near.delete(u); if (near.size < 2 && this.free(o, u, 30)) this.spawn(r, s, d, u);
       }
     }
     for (const o of this.cars) {

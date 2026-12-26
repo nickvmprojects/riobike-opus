@@ -22,12 +22,15 @@ export const TUNING_DEF = {
   crashTime:    [5, 2, 8, 0.5, 'Time until you ride again (s)', 'Crash'],
   launch:       [1.0, 0, 3, 0.05, 'Crash launch force', 'Crash'],
   gravity:      [11, 6, 16, 0.5, 'Gravity', 'Crash'],
-  trafficEvery: [7, 1.5, 30, 0.5, 'Seconds between vehicles', 'Traffic'],
+  trafficEvery: [3, 1, 30, 0.5, 'Seconds between vehicles', 'Traffic'],
   oncoming:     [0.5, 0, 1, 0.05, 'Share coming at you', 'Traffic'],
+  rivals:       [3, 0, 7, 1, 'Rivals (from the next race)', 'Rivals'],
+  aggression:   [1.0, 0, 3, 0.1, 'How often they attack', 'Rivals'],
+  catchUp:      [1.0, 0, 2.5, 0.05, 'Pack catch-up', 'Rivals'],
+  pitStrength:  [1.0, 0, 2.5, 0.05, 'Back wheel push', 'Rivals'],
+  hitStrength:  [1.0, 0, 3, 0.05, 'Punch and kick strength', 'Rivals'],
   camDist:      [3.7, 2, 10, 0.1, 'Camera distance', 'Camera'],
   camHeight:    [1.9, 0.8, 5, 0.1, 'Camera height', 'Camera'],
   camFov:       [62, 45, 90, 1, 'Field of view', 'Camera'],
-  // Waiting for the stage that uses them, so not shown yet: pitStrength, hitStrength,
-  // aggression, catchUp.
 };
 export const defaultTuning = () => Object.fromEntries(Object.entries(TUNING_DEF).map(([k, v]) => [k, v[0]]));

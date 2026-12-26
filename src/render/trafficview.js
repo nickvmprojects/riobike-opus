@@ -1,6 +1,6 @@
 import * as THREE from '../../vendor/three.module.min.js';
 import { MODELS } from './models.js';
-const PAINT = ['#f4f4f0', '#c9ced3', '#2f3338', '#d23b2f', '#2d62b8', '#7e858c', '#3d8f63', '#e8b33a', '#8c2f3a'], CAP = 14;
+const PAINT = ['#f4f4f0', '#c9ced3', '#2f3338', '#d23b2f', '#2d62b8', '#7e858c', '#3d8f63', '#e8b33a', '#8c2f3a'], CAP = 28;
 // Moving vehicles: one instanced mesh per kind, plus one shared soft shadow.
 export class TrafficView {
   constructor(scene, mat) {
